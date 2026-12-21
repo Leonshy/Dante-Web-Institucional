@@ -1,24 +1,26 @@
 # PLAN.md — Plan de ejecución por fases
 
 Estado global: **Fase 10 en curso — el sitio nuevo está EN PRODUCCIÓN en https://dante.edu.py
-desde 2026-10-05** (contenido y medios migrados desde staging, SSL, cron). Falta cerrar:
-correo SMTP (credenciales HostGator rechazadas, se retoma después), contraseña del admin,
-integraciones reales (GA4/GTM/Meta/Turnstile), Search Console y monitoreo de la
-primera semana. Detalle en `docs/12-deploy-plesk.md` §10–§11.
-(Estado previo: Fase 9 — QA y testing ✅ cerrada 2026-08-25.)
-2FA del panel rediseñado en esta sesión: pasó de TOTP obligatorio a **email, opt-in por
-usuario** (ADR-003), pedido explícito del cliente. De paso se cerraron los 2 hallazgos
-mayores que había dejado abiertos la Fase 9 (honeypot sin mensaje claro al rechazar un envío,
-2FA sin test automatizado) — ver `docs/11-qa-testing.md` §8.
-Quedan abiertas, no bloqueantes: preguntas #13 (acceso Plesk) de la Fase 0, #19 (contenido real
-de Contacto por sede) y #21 (aranceles vigentes), alta en Search Console/Bing/Google Business
-Profile y verificación de Rich Results/OG con URL pública (requieren dominio real), IDs y
-credenciales reales de GA4/GTM/Meta/Turnstile (se cargan desde el panel → Integraciones cuando
-el cliente las entregue), mejoras futuras de rendimiento (LCP de Home, AVIF, CSS crítico,
-compresión/HTTP2/OPcache en Plesk real), pentest real con Strix (Docker y CLI ya listos, falta
-solo una API key de LLM), verificación en dispositivos físicos reales y aceptación del cliente
-en staging — todo esto se resuelve en la Fase 10, que ya arrancó.
-Última actualización: 2026-08-25
+desde 2026-10-05.** Sesión del 2026-12-21: panel accesible en `/panel-dante`, correo SMTP funcionando
+con `web@dante.edu.py` (HostGator), 12 redirecciones 301 rotas reapuntadas, JSON-LD corregido,
+`www` con certificado propio y 301 a no-www, OPcache/PHP-FPM ajustados en Plesk, caché de menú y de
+ajustes, página de política de cookies creada. Auditorías de la sesión: `docs/13-auditoria-prod-2026-12.md`
+y `docs/13-verificacion-seo-301-2026-12.md`.
+
+**Pendientes abiertos (Fase 10):**
+- **Revisión legal** de la política de cookies (`/institucion/politica-de-cookies`, texto borrador de
+  `docs/03-copywriting.md` §5.3) y de las demás páginas legales — a cargo del cliente.
+- **Search Console:** verificación y envío del `sitemap.xml` (no hecha; Bing y Google Business Profile también).
+- **Actualizar dependencias:** `composer update` (133 avisos de seguridad en Laravel 13.26, Filament 5.7,
+  `svg-sanitize`); deploy aparte con la suite completa.
+- **Respaldos:** destino, contraseña y prueba de restauración en producción.
+- **SEO a corregir en código:** doble salto de las 301 (regla de barra final del `.htaccess`), `noindex` en
+  el login del panel, sitemap sin calendario/comunicados/galería, descriptions duplicadas, `og:image`.
+- **Rendimiento:** medir TTFB tras el deploy de caché; si hace falta, sesión y caché a `file`.
+- **Contenido de prueba** de la Home (lo borra el cliente) y 2FA de los admins (a cargo del cliente).
+- Integraciones GA4/GTM/Meta/Turnstile (herramienta a disposición del cliente, no se cargan aún),
+  capacitación, manual recapturado, acuerdo de mantenimiento y monitoreo de la primera semana.
+Última actualización: 2026-12-21
 
 > **Cómo se usa:** cada fase tiene un objetivo, un entregable escrito y una condición de
 > cierre (*Definition of Done*). No se pasa de fase sin el entregable en `docs/` y el

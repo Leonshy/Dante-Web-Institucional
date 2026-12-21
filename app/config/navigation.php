@@ -67,7 +67,6 @@ return [
         ['label' => 'Documentos', 'url' => '/documentos'],
         ['label' => 'Calendario académico', 'url' => '/vida-escolar/calendario'],
         ['label' => 'Estatutos sociales', 'url' => '/institucion/estatutos-sociales'],
-        ['label' => 'Convenio con Ex Alumnos', 'url' => '/institucion/convenio-ex-alumnos'],
         ['label' => 'Buscar en el sitio', 'url' => '/buscar'],
     ],
 ];

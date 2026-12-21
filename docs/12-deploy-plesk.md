@@ -337,3 +337,24 @@ usuario y contraseña (la clave restringida no transfiere archivos).
   `sitemap.xml`; revisar 404 la primera semana), Bing Webmaster y Google Business Profile.
 - Verificar www/no-www, 301 de URLs viejas del WordPress, backups y 2FA en producción.
 - Recapturar el manual del cliente con datos reales; capacitación; acuerdo de mantenimiento.
+
+
+## 12. Cierre de sesión 2026-12-21
+
+- **Panel:** `DANTE_ADMIN_PATH=panel-dante`. El `.env` se lee solo al recachear: tras editarlo hay que correr
+  `php artisan config:clear && php artisan config:cache` (o lanzar el deploy). Un `.env` editado sin recachear
+  fue la causa de que `/panel-dante` diera 404.
+- **Correo:** `MAIL_SCHEME=smtps`, `MAIL_HOST=mail.dante.edu.py`, `MAIL_PORT=465`, `MAIL_USERNAME=web@dante.edu.py`,
+  `MAIL_FROM_ADDRESS="web@dante.edu.py"` (el remitente tiene que ser un buzón que exista; `no-responder@` fue
+  rechazado con `550 Sender verify failed`). Probado con envío a Gmail. Los correos hacia `webparaguay.com` pasan por
+  el relé `cloudfilter` de HostGator y no se vieron llegar al servidor; no afecta a los formularios.
+- **www:** certificado Let's Encrypt con `dante.edu.py` + `www.dante.edu.py` (validación HTTP; el DNS está en HostGator,
+  Plesk no puede crear TXT). Dominio preferido sin `www` (301). La renovación la hace Plesk 30 días antes del
+  vencimiento y avisa por correo si falla.
+- **Rendimiento (Plesk → dominio → PHP):** `opcache.max_accelerated_files=30000`, `memory_consumption=256`,
+  `interned_strings_buffer=16`, `validate_timestamps=1`, `revalidate_freq=60`; PHP-FPM `dynamic` 2/2/4, `max_children=10`.
+  Motivo: el proyecto tiene ~12.500 archivos PHP y el límite era 10.000. El script de deploy corre `filament:optimize`.
+- **Migraciones de datos desplegadas:** reapunte de 12 redirecciones 301 muertas, baja del ítem "Convenio con Ex Alumnos"
+  del menú del pie, alta de `/institucion/politica-de-cookies` (borrador, pendiente de revisión legal).
+- **Medición desde el servidor** (sin red de por medio): home entre 0,54 y 0,77 s de TTFB tras el ajuste de OPcache;
+  el servidor es compartido con otros clientes y MySQL es común.
