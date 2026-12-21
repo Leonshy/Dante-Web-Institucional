@@ -21,6 +21,12 @@ class MenuItem extends Model
 
     public array $translatable = ['label'];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => Menu::forgetCache());
+        static::deleted(fn () => Menu::forgetCache());
+    }
+
     protected function casts(): array
     {
         return [

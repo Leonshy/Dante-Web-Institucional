@@ -42,10 +42,12 @@ class Page extends Model
         static::saved(function (self $page) {
             PublicContentCache::forgetPageSlug($page->slug);
             PublicContentCache::forgetPageSlug($page->getOriginal('slug'));
+            Menu::forgetCache();
         });
 
         static::deleted(function (self $page) {
             PublicContentCache::forgetPageSlug($page->slug);
+            Menu::forgetCache();
         });
     }
 

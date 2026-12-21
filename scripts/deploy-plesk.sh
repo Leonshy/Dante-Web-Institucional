@@ -73,6 +73,8 @@ echo "==> 5/8 Cachés de configuración, rutas, vistas y eventos"
 "$php_bin" artisan route:cache
 "$php_bin" artisan view:cache
 "$php_bin" artisan event:cache
+# Filament 5: cachea componentes e íconos de Blade (doc oficial de despliegue)
+"$php_bin" artisan filament:optimize
 
 echo "==> 6/8 Enlace de almacenamiento público"
 # Se borra y recrea siempre, sin depender de que `storage:link` detecte un

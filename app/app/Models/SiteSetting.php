@@ -16,21 +16,28 @@ class SiteSetting extends Model
 {
     use HasAuditing;
 
-    public const CACHE_PREFIX = 'site_setting:';
+    // `v2`: el formato cacheado cambió (ver `get()`); evita leer entradas viejas.
+    public const CACHE_PREFIX = 'site_setting:v2:';
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        return Cache::remember(self::CACHE_PREFIX.$key, 3600, function () use ($key, $default) {
+        // Se cachea también la ausencia de la clave: `Cache::remember` no
+        // guarda `null`, y una clave inexistente consultaba la base en cada
+        // visita. Además el default ya no se hornea en la caché.
+        $entry = Cache::remember(self::CACHE_PREFIX.$key, 3600, function () use ($key) {
             $setting = self::query()->where('key', $key)->first();
 
             if (! $setting) {
-                return $default;
+                return ['found' => false, 'value' => null];
             }
 
-            return $setting->type === 'boolean'
-                ? (bool) $setting->value
-                : $setting->value;
+            return [
+                'found' => true,
+                'value' => $setting->type === 'boolean' ? (bool) $setting->value : $setting->value,
+            ];
         });
+
+        return $entry['found'] ? $entry['value'] : $default;
     }
 
     public static function set(string $key, mixed $value, string $type = 'text', string $group = 'general'): self
