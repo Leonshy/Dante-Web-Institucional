@@ -2,17 +2,20 @@
     description="Colegio bilingüe afiliado a la Società Dante Alighieri, con más de un siglo de historia y certificación internacional PLIDA.">
 
     {{-- JSON-LD WebSite + SearchAction (docs/08-seo.md §3) — solo en el inicio. --}}
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
-        '@type' => 'WebSite',
-        'name' => config('dante.seo.organization_name'),
-        'url' => url('/'),
-        'potentialAction' => [
-            '@type' => 'SearchAction',
-            'target' => url('/buscar').'?q={search_term_string}',
-            'query-input' => 'required name=search_term_string',
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @php
+        $websiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => config('dante.seo.organization_name'),
+            'url' => url('/'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => url('/buscar').'?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
     <main id="contenido" tabindex="-1">
         <x-hero-slider :slides="$heroSlides" />

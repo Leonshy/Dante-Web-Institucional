@@ -1,0 +1,40 @@
+url_vieja,url_nueva,tipo,verificada,notas
+/acerca-de-la-sociedad/,/institucion/sociedad-dante-alighieri,301,SI,Migra 1 a 1
+/administracion/,/institucion/administracion,301,SI,Migra 1 a 1
+/autoridades/,/institucion/autoridades,301,SI,Migra 1 a 1
+/biblioteca-irene-borello-de-amodei/,/vida-escolar/biblioteca,301,SI,Migra 1 a 1
+/certificacion-internacional/,/institucion/certificacion-internacional,301,SI,Migra 1 a 1
+/contacto/,/contacto,301,SI,Misma URL: la barra final la normaliza .htaccess; la guarda de HandleRedirects evita el loop
+/cursos-de-italiano/,/oferta-educativa/cursos-de-italiano,301,SI,Migra 1 a 1
+/descarga-de-documentos/,/documentos,301,SI,Fusion de documentos por sede
+/descarga-documentos-fndo-de-la-mora/,/documentos,301,SI,Fusion de documentos por sede
+/enlaces-de-interes/,/vida-escolar/enlaces-de-interes,301,SI,Migra 1 a 1
+/estatutos-sociales/,/institucion/estatutos-sociales,301,SI,Migra 1 a 1
+/eventos/,/vida-escolar/calendario,301,SI,"Destino corregido: /vida-escolar/eventos da 404 en produccion (pagina migrada no publicada). Si se publica esa pagina, apuntar ahi"
+/formulacion-de-pre-inscripcion/,/admisiones/pre-inscripcion,301,SI,Migra 1 a 1
+/formulario-de-pre-inscripcion-sede-fernando-de-la-mora/,/admisiones/pre-inscripcion-fernando-de-la-mora,301,SI,Migra 1 a 1
+/galeria/,/vida-escolar/galeria,301,SI,Fusion de galerias por sede
+/galeria-sede-fndo/,/vida-escolar/galeria,301,SI,Fusion de galerias por sede
+/historia/,/institucion/historia,301,SI,Migra 1 a 1
+/inicio/,/,301,SI,Contenido casi vacio: va a la home
+/inscripciones-2/,/admisiones,301,SI,Migra 1 a 1
+/instituto-de-lengua-y-cultura/,/oferta-educativa/instituto-de-lengua-y-cultura,301,SI,Migra 1 a 1
+/invitaciones/,/vida-escolar/calendario,301,SI,"Destino corregido: /vida-escolar/eventos/invitaciones da 404 en produccion"
+/mision-vision-objetivos-y-valores/,/institucion/mision-vision-valores,301,SI,Migra 1 a 1
+/noticias/,/noticias,301,SI,Misma URL: la barra final la normaliza .htaccess; la guarda de HandleRedirects evita el loop
+/novedades/,/noticias,301,SI,Fusion Noticias/Novedades
+/pagina-ejemplo/,/,301,SI,Contenido por defecto de WordPress: va a la home
+/quienes-somos/,/institucion/quienes-somos,301,SI,Migra 1 a 1
+/la-scuola-dante-alighieri-celebra-su-129-aniversario-con-musica-y-arte/,/noticias/la-scuola-dante-alighieri-celebra-su-129-aniversario-con-musica-y-arte,301,SI,Noticia migrada
+/mercado-navideno-a-la-italiana-en-asuncion/,/noticias/mercado-navideno-a-la-italiana-en-asuncion,301,SI,Noticia migrada
+/historico-presidente-de-italia-sergio-mattarella-visita-colegio-dante-alighieri/,/noticias/historico-presidente-de-italia-sergio-mattarella-visita-colegio-dante-alighieri,301,SI,Noticia migrada
+/comunicado-05052020/,/vida-escolar/comunicados,301,SI,"Destino corregido: /noticias/comunicado-05052020 da 404 en produccion; el equivalente funcional es el listado de comunicados"
+/domenica-di-sapori-italiani-feria-familiar-de-la-gastronomia-italiana/,/noticias,301,SI,"Destino corregido: la noticia archivada no existe en produccion (404); va al listado de noticias"
+/concierto-de-piano-de-mateo-servian-sforza/,/noticias,301,SI,"Destino corregido: la noticia archivada no existe en produccion (404); va al listado de noticias"
+/convenio-con-la-asociacion-de-ex-alumnos-del-colegio-dante-alighieri/,/institucion/quienes-somos,301,SI,"Destino corregido: /institucion/convenio-ex-alumnos da 404 en produccion (y esta enlazada desde el pie de pagina). Si se publica esa pagina, apuntar ahi"
+/semana-de-la-juventud-y-fiesta-de-la-primavera-tematica-hippiechic/,/noticias,301,SI,"Destino corregido: la noticia archivada no existe en produccion (404); va al listado de noticias"
+/invitacion/,/noticias,301,SI,"Destino corregido: la noticia archivada no existe en produccion (404); va al listado de noticias"
+/festejo-del-dia-del-folklore-nivel-inicial/,/noticias,301,SI,"Destino corregido: la noticia archivada no existe en produccion (404); va al listado de noticias"
+/noticia-de-prueba-3/,/noticias,301,SI,"Contenido de prueba de WordPress; destino corregido (la noticia archivada da 404)"
+/noticia-de-prueba-2/,/noticias,301,SI,"Contenido de prueba de WordPress; destino corregido (la noticia archivada da 404)"
+/noticia-de-prueba-1/,/noticias,301,SI,"Contenido de prueba de WordPress; destino corregido (la noticia archivada da 404)"

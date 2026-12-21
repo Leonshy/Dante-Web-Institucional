@@ -14,15 +14,17 @@
             '@type' => 'ListItem',
             'position' => $index + 1,
             'name' => $item['label'],
-            'item' => $item['url'] ?: null,
+            'item' => $item['url'] ? url($item['url']) : null,
         ]))
         ->all();
+
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $breadcrumbList,
+    ];
 @endphp
-<script type="application/ld+json">{!! json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'BreadcrumbList',
-    'itemListElement' => $breadcrumbList,
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 <nav class="breadcrumbs container" aria-label="Ruta de navegación">
     <ol>
         <li><a href="{{ url('/') }}">Inicio</a></li>

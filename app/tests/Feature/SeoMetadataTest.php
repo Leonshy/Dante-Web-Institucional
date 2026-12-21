@@ -88,3 +88,25 @@ it('incluye JSON-LD FAQPage cuando la página tiene un bloque de preguntas frecu
 
     $this->get('/'.$page->slug)->assertSee('"@type":"FAQPage"', false);
 });
+
+it('emite JSON-LD válido con @context en home, breadcrumbs y FAQ', function () {
+    $page = Page::factory()->create([
+        'slug' => 'admisiones',
+        'title' => ['es' => 'Admisiones'],
+        'status' => 'published',
+        'is_indexable' => true,
+        'blocks' => [['type' => 'faq', 'data' => ['items' => [['question' => ['es' => '¿Cuándo?'], 'answer' => ['es' => '<p>En marzo.</p>']]]]]],
+    ]);
+
+    foreach (['/', '/'.$page->slug] as $url) {
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $this->get($url)->getContent(), $m);
+
+        expect($m[1])->not->toBeEmpty();
+
+        foreach ($m[1] as $json) {
+            $data = json_decode($json, true);
+            expect($data)->not->toBeNull()
+                ->and($data['@context'] ?? null)->toBe('https://schema.org');
+        }
+    }
+});

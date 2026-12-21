@@ -14,13 +14,15 @@
             ],
         ])
         ->values();
-@endphp
-@if($faqSchema->isNotEmpty())
-    <script type="application/ld+json">{!! json_encode([
+
+    $faqPageSchema = [
         '@context' => 'https://schema.org',
         '@type' => 'FAQPage',
         'mainEntity' => $faqSchema->all(),
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    ];
+@endphp
+@if($faqSchema->isNotEmpty())
+    <script type="application/ld+json">{!! json_encode($faqPageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endif
 <div class="section">
     <div class="container" style="max-width:760px">

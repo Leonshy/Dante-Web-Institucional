@@ -14,6 +14,7 @@ _local/
 # ── Salidas de inventario (pueden contener datos del cliente) ─────────
 docs/inventario-crudo.txt
 docs/*.csv
+!docs/redirecciones-301.csv
 
 # ── Laravel (aparece en la Fase 3, dentro de app/) ────────────────────
 app/vendor/
