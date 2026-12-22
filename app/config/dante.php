@@ -85,9 +85,10 @@ return [
     'seo' => [
         'organization_name' => 'Colegio Dante Alighieri',
         'organization_legal_name' => 'Società Dante Alighieri Asunción',
-        // Sin imagen OG de marca (1200×630) en los insumos de Fase 2 — pendiente
-        // de diseño, ver docs/08-seo.md §2. Cuando exista, va en public/images/.
+        // Imagen OG de marca (1200×630, logo sobre negro) en public/images/og-default.png.
+        // Se puede reemplazar con DANTE_DEFAULT_OG_IMAGE (URL absoluta).
         'default_og_image' => env('DANTE_DEFAULT_OG_IMAGE'),
+        'default_description' => 'Colegio bilingüe español-italiano en Asunción, afiliado a la Società Dante Alighieri.',
         // `staging`/`local` bloquean indexación por defecto (robots.txt +
         // meta robots) para que nunca haga falta acordarse de "sacar" un
         // Disallow: / a mano antes de salir a producción (CLAUDE.md/docs/08 §4).

@@ -17,7 +17,7 @@
 ])
 @php
     $resolvedTitle = $title ?? 'Colegio Dante Alighieri';
-    $resolvedDescription = $description ?? 'Colegio bilingüe español-italiano en Asunción, afiliado a la Società Dante Alighieri.';
+    $resolvedDescription = filled($description) ? $description : config('dante.seo.default_description');
     $resolvedCanonical = $canonical ?: url()->current();
     // "staging"/"local" bloquean indexación siempre, sin importar el toggle de
     // la página — así el robots.txt/meta robots nunca dependen de que alguien
@@ -25,7 +25,7 @@
     // (CLAUDE.md, docs/08-seo.md §4).
     $blockedByEnvironment = (bool) config('dante.seo.block_indexing');
     $resolvedIndexable = ($indexable ?? true) && ! $blockedByEnvironment;
-    $resolvedOgImage = $ogImage ?: config('dante.seo.default_og_image');
+    $resolvedOgImage = $ogImage ?: (config('dante.seo.default_og_image') ?: asset('images/og-default.png'));
     $siteName = \App\Models\SiteSetting::get('site_name', 'Colegio Dante Alighieri');
     // Los interruptores de activo/inactivo de cada integración viven acá:
     // si están apagados desde el panel, el atributo sale vacío y

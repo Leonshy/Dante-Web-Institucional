@@ -11,11 +11,9 @@ y `docs/13-verificacion-seo-301-2026-12.md`.
 - **Revisión legal** de la política de cookies (`/institucion/politica-de-cookies`, texto borrador de
   `docs/03-copywriting.md` §5.3) y de las demás páginas legales — a cargo del cliente.
 - **Search Console:** verificación y envío del `sitemap.xml` (no hecha; Bing y Google Business Profile también).
-- **Actualizar dependencias:** `composer update` (133 avisos de seguridad en Laravel 13.26, Filament 5.7,
-  `svg-sanitize`); deploy aparte con la suite completa.
+- **Dependencias:** actualizadas el 2026-12-21 (Laravel 13.48, Filament 5.12, svg-sanitize 1.1; `composer audit` en 0).
 - **Respaldos:** destino, contraseña y prueba de restauración en producción.
-- **SEO a corregir en código:** doble salto de las 301 (regla de barra final del `.htaccess`), `noindex` en
-  el login del panel, sitemap sin calendario/comunicados/galería, descriptions duplicadas, `og:image`.
+- **SEO en código:** hecho el 2026-12-21 (301 en un solo salto, `noindex` del panel por cabecera, sitemap con calendario/comunicados/galería, meta description derivada del contenido, `og:image` de marca por defecto, caché de estáticos). Falta que el cliente escriba descriptions propias en el panel.
 - **Rendimiento:** medir TTFB tras el deploy de caché; si hace falta, sesión y caché a `file`.
 - **Contenido de prueba** de la Home (lo borra el cliente) y 2FA de los admins (a cargo del cliente).
 - Integraciones GA4/GTM/Meta/Turnstile (herramienta a disposición del cliente, no se cargan aún),

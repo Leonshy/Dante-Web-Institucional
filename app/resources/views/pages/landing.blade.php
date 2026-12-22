@@ -1,6 +1,6 @@
 <x-layouts.app
     :title="$page->effectiveSeoTitle().' — Colegio Dante Alighieri'"
-    :description="$page->getTranslation('seo_description', app()->getLocale())"
+    :description="$page->metaDescription()"
     :indexable="$page->is_indexable"
     :canonical="$page->canonical_url ?: null"
     :og-image="$page->seoImage?->conversionUrl('w1200') ?? $page->seoImage?->url() ?? $page->coverMedia?->conversionUrl('w1200') ?? $page->coverMedia?->url()"

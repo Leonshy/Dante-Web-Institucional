@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 use Spatie\Translatable\HasTranslations;
 
 /**
@@ -59,6 +60,42 @@ class Page extends Model
             'published_at' => 'datetime',
             'blocks' => 'array',
         ];
+    }
+
+    /**
+     * Meta description de la página. Si no tiene una propia (o quedó con el
+     * texto genérico del sitio, que repetía la misma descripción en todas las
+     * páginas migradas), se deriva del extracto del home o del primer bloque
+     * de texto. Devuelve null si no hay de dónde sacarla: el layout pone el
+     * texto genérico.
+     */
+    public function metaDescription(?string $locale = null): ?string
+    {
+        $locale ??= app()->getLocale();
+
+        $own = trim((string) $this->getTranslation('seo_description', $locale, false));
+
+        if ($own !== '' && $own !== config('dante.seo.default_description')) {
+            return $own;
+        }
+
+        $candidates = [(string) $this->getTranslation('home_excerpt', $locale, false)];
+
+        foreach ($this->blocksForLocale($locale) as $block) {
+            if (in_array($block['type'], ['texto', 'imagen-texto'], true)) {
+                $candidates[] = (string) ($block['data']['content'] ?? $block['data']['text'] ?? '');
+            }
+        }
+
+        foreach ($candidates as $html) {
+            $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+
+            if (mb_strlen($text) >= 40) {
+                return Str::limit($text, 155, '…');
+            }
+        }
+
+        return null;
     }
 
     /**

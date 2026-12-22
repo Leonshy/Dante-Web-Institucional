@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Page;
 use App\Models\Post;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Support\Carbon;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
 
@@ -19,10 +20,15 @@ class SitemapController extends Controller
 {
     public function index(): Responsable
     {
+        $homeLastModified = collect([
+            Page::query()->where('status', 'published')->max('updated_at'),
+            Post::query()->where('status', 'published')->max('updated_at'),
+        ])->filter()->max() ?? now();
+
         $sitemap = Sitemap::create()
             ->add(
                 Url::create(url('/'))
-                    ->setLastModificationDate(now())
+                    ->setLastModificationDate(Carbon::parse($homeLastModified))
                     ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                     ->setPriority(1.0)
             );
@@ -55,6 +61,9 @@ class SitemapController extends Controller
 
         $sitemap->add(Url::create(route('posts.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
         $sitemap->add(Url::create(route('documents.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
+        $sitemap->add(Url::create(route('calendar.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+        $sitemap->add(Url::create(route('announcements.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY));
+        $sitemap->add(Url::create(route('galleries.index'))->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY));
         $sitemap->add(Url::create(route('contact.show'))->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY));
 
         return $sitemap;

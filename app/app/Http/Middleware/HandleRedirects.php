@@ -18,24 +18,33 @@ class HandleRedirects
     {
         $path = '/'.trim($request->path(), '/');
 
-        $redirect = RedirectModel::query()
-            ->where('from_path', $path)
-            ->where('is_active', true)
-            ->first();
+        $redirect = RedirectModel::activeMap()[$path] ?? null;
 
         // Nunca redirigir una ruta a sí misma — algunas filas del mapa 301
         // importado en la Fase 3 quedaron con from_path === to_path (URLs que
         // no cambiaron de verdad), lo que sin esta guarda produce un loop de
         // redirección infinito (encontrado en /contacto y /noticias al migrar
         // contenido real en la Fase 5).
-        if ($redirect && $redirect->to_path === $path) {
+        if ($redirect && $redirect['to'] === $path) {
             $redirect = null;
         }
 
         if ($redirect) {
-            $redirect->registerHit();
+            RedirectModel::query()->find($redirect['id'])?->registerHit();
 
-            return redirect($redirect->to_path, $redirect->status_code);
+            return redirect($redirect['to'], $redirect['status']);
+        }
+
+        // Barra final (`/historia/`): antes la resolvía el `.htaccess` con un 301
+        // propio y después este middleware encadenaba otro (2 saltos). Ahora la
+        // regla vive acá: si la ruta con barra no tiene redirección propia, se
+        // manda a la misma ruta sin barra en un solo salto.
+        $rawPath = $request->getPathInfo();
+
+        if ($request->isMethod('GET') && strlen($rawPath) > 1 && str_ends_with($rawPath, '/')) {
+            $query = $request->getQueryString();
+
+            return redirect($path.($query ? '?'.$query : ''), 301);
         }
 
         return $next($request);

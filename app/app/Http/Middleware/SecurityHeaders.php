@@ -59,6 +59,15 @@ class SecurityHeaders
             'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
         );
 
+        // El panel de administración no debe indexarse (login incluido). Se usa
+        // la cabecera y no un `Disallow` en robots.txt: si el robot no puede
+        // entrar, nunca llega a leer el `noindex` y la URL queda en el índice.
+        $adminPath = trim((string) config('dante.admin_path'), '/');
+
+        if ($adminPath !== '' && ($request->is($adminPath) || $request->is($adminPath.'/*'))) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
         // HSTS solo tiene sentido bajo HTTPS real — activarlo en HTTP local
         // rompería el propio entorno de desarrollo (Herd sirve por HTTP).
         if ($request->isSecure()) {
