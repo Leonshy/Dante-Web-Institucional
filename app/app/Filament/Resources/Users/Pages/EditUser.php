@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
@@ -15,9 +16,16 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make()->hidden(fn () => $this->record->isProtected()),
-            ForceDeleteAction::make()->hidden(fn () => $this->record->isProtected()),
+            DeleteAction::make()->hidden(fn () => $this->recordIsProtected()),
+            ForceDeleteAction::make()->hidden(fn () => $this->recordIsProtected()),
             RestoreAction::make(),
         ];
+    }
+
+    private function recordIsProtected(): bool
+    {
+        $record = $this->getRecord();
+
+        return $record instanceof User && $record->isProtected();
     }
 }
