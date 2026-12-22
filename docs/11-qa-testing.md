@@ -365,3 +365,27 @@ esta sesión (Fase 10). No se simula.
 **Luz verde para producción:** **pendiente de decisión del usuario.** Esta fase deja el
 checklist de `PLAN.md` tildado con el trabajo real hecho, pero **no cierra la Fase 9** — eso
 es una decisión explícita de quien conduce el proyecto, no de esta sesión de QA.
+
+---
+
+## 11. Verificación de cierre — 2026-12-22
+
+Corrida local con PHP 8.3 (Herd) antes de subir a producción:
+
+| Control | Resultado |
+|---|---|
+| Pest (`--testsuite=Feature`; no existe `tests/Unit`) | **256/256**, 833 aserciones |
+| Laravel Pint | sin hallazgos |
+| PHPStan / Larastan | 0 errores |
+| `composer audit` | 0 avisos (hubo uno nuevo de `league/commonmark`, corregido con 2.11.1) |
+| `npm audit` | 5 avisos, **solo de desarrollo** (`vite`, `ws`, `shell-quote`, `source-map-js`); no llegan a producción: los assets se compilan en local y se suben con `scripts/push-assets.sh` (el Node del Plesk no compila Vite) |
+
+Tests nuevos del cierre: `PageBlocksUploadsTest` (subidas de bloques al disco público y sin SVG; se comprobó que **falla**
+sin la corrección), ampliaciones de `MediaUploadServiceTest` (extensiones peligrosas, carpeta, extensión por MIME) y de
+`InternalSearchTest` (comodines, límite por IP en Livewire).
+
+**Qué no cubre la automatización y queda para prueba manual en el panel** (con credenciales reales, no con las de prueba):
+subir una imagen en un bloque Hero / Imagen+texto / Testimonios / Video y confirmar que se ve en el sitio público.
+
+Para correr la suite: `php83 vendor/bin/pest --testsuite=Feature` (el `composer` del sistema usa PHP 8.2; con Herd usar
+`php83 "$(which composer)" ...`).

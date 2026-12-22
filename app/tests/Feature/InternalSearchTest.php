@@ -1,10 +1,13 @@
 <?php
 
+use App\Livewire\SearchPage;
 use App\Models\Announcement;
 use App\Models\Document;
 use App\Models\Page;
 use App\Models\Post;
 use App\Services\Search\SearchService;
+use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Livewire;
 
 it('encuentra páginas publicadas por título', function () {
     Page::factory()->create(['title' => ['es' => 'Admisiones 2027'], 'status' => 'published']);
@@ -96,4 +99,26 @@ it('limita la cantidad de búsquedas por minuto', function () {
     $response = $this->getJson('/buscar?q=colegio');
 
     $response->assertStatus(429);
+});
+
+it('ignora los comodines de LIKE: un término como %% no devuelve todo el contenido', function () {
+    Page::factory()->create(['title' => ['es' => 'Historia del colegio'], 'status' => 'published']);
+
+    expect(app(SearchService::class)->search('%%'))->toBeEmpty()
+        ->and(app(SearchService::class)->search('___'))->toBeEmpty()
+        ->and(app(SearchService::class)->search('Histo%ria'))->toHaveCount(1);
+});
+
+it('limita las búsquedas del componente Livewire por IP', function () {
+    RateLimiter::clear('search-livewire:127.0.0.1');
+
+    $component = Livewire::test(SearchPage::class);
+
+    for ($i = 0; $i < 40; $i++) {
+        $component->set('query', 'colegio'.$i);
+    }
+
+    $component->set('query', 'colegio-final')
+        ->assertSet('throttled', true)
+        ->assertSee('Hizo muchas búsquedas');
 });

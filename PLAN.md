@@ -4,7 +4,9 @@ Estado global: **Fase 10 en curso — el sitio nuevo está EN PRODUCCIÓN en htt
 desde 2026-10-05.** Sesión del 2026-12-21: panel accesible en `/panel-dante`, correo SMTP funcionando
 con `web@dante.edu.py` (HostGator), 12 redirecciones 301 rotas reapuntadas, JSON-LD corregido,
 `www` con certificado propio y 301 a no-www, OPcache/PHP-FPM ajustados en Plesk, caché de menú y de
-ajustes, página de política de cookies creada. Auditorías de la sesión: `docs/13-auditoria-prod-2026-12.md`
+ajustes, página de política de cookies creada. Sesión del 2026-12-22: SEO y rendimiento desplegados
+(301 en un solo salto, `noindex` del panel, sitemap de 26 URLs, `og:image` de marca, 26 de 26 meta
+descriptions distintas). Auditorías de la sesión: `docs/13-auditoria-prod-2026-12.md`
 y `docs/13-verificacion-seo-301-2026-12.md`.
 
 **Pendientes abiertos (Fase 10):**
@@ -12,13 +14,20 @@ y `docs/13-verificacion-seo-301-2026-12.md`.
   `docs/03-copywriting.md` §5.3) y de las demás páginas legales — a cargo del cliente.
 - **Search Console:** verificación y envío del `sitemap.xml` (no hecha; Bing y Google Business Profile también).
 - **Dependencias:** actualizadas el 2026-12-21 (Laravel 13.48, Filament 5.12, svg-sanitize 1.1; `composer audit` en 0).
-- **Respaldos:** destino, contraseña y prueba de restauración en producción.
-- **SEO en código:** hecho el 2026-12-21 (301 en un solo salto, `noindex` del panel por cabecera, sitemap con calendario/comunicados/galería, meta description derivada del contenido, `og:image` de marca por defecto, caché de estáticos). Falta que el cliente escriba descriptions propias en el panel.
-- **Rendimiento:** medir TTFB tras el deploy de caché; si hace falta, sesión y caché a `file`.
+- **Respaldos (SIGUIENTE A TRATAR, único hallazgo Alto abierto — H4):** el código está listo; faltan en el `.env` de
+  producción el destino fuera del servidor, la contraseña de cifrado y el correo de avisos, y una prueba de restauración.
+  Detalle y orden de trabajo en `docs/12-deploy-plesk.md` §14.
+- **SEO en código:** hecho y desplegado el 2026-12-21/22 (ver `docs/08-seo.md` §11). Las 14 descripciones aprobadas
+  están cargadas; el cliente puede escribir las suyas en el panel.
+- **Estáticos:** `Cache-Control` verificado en producción el 2026-12-22 (M7 resuelto).
+- **Cierre de etapa (2026-12-22):** corregidos M4, M6 y M9 de la auditoría y `league/commonmark`; suite 256/256, Pint y
+  PHPStan limpios; producción verificada (`docs/11` §11, `docs/12` §14). Quedan por desplegar y verificar tras el deploy.
+- **Rendimiento:** medir TTFB desde el servidor tras los cachés (antes: 0,54–0,77 s); si hace falta, sesión y
+  caché a `file` (`docs/09` §12).
 - **Contenido de prueba** de la Home (lo borra el cliente) y 2FA de los admins (a cargo del cliente).
 - Integraciones GA4/GTM/Meta/Turnstile (herramienta a disposición del cliente, no se cargan aún),
   capacitación, manual recapturado, acuerdo de mantenimiento y monitoreo de la primera semana.
-Última actualización: 2026-12-21
+Última actualización: 2026-12-22
 
 > **Cómo se usa:** cada fase tiene un objetivo, un entregable escrito y una condición de
 > cierre (*Definition of Done*). No se pasa de fase sin el entregable en `docs/` y el

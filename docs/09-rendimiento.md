@@ -358,3 +358,51 @@ Suite completa: **136/136 en verde** (129 antes de esta fase + 7 nuevos), Pint y
       producción (Fase 10)
 - [ ] Alerta si el Lighthouse cae por debajo de 85 — a definir el mecanismo (cron +
       `lighthouse-ci` contra staging) en Fase 10
+
+---
+
+## 12. Ajustes en producción — diciembre 2026
+
+Síntoma: la home tardaba varios segundos en la primera visita. Medido **desde el propio servidor** (sin red
+de por medio; las mediciones desde una conexión doméstica con pérdida de paquetes no sirven).
+
+**Causas encontradas**
+- El proyecto tiene ~12.560 archivos PHP (`app/`, `vendor/`, `bootstrap/`) y OPcache tenía
+  `max_accelerated_files=10000`: parte del código se recompilaba en cada petición.
+- El pool de PHP-FPM estaba en `ondemand` con 10 s de inactividad: la primera visita arrancaba el proceso en frío.
+- MySQL es compartido con otros clientes del servidor; no es de uso exclusivo.
+
+**Ajustes (Plesk → dominio → Configuración de PHP)**
+
+| Parámetro | Valor |
+|---|---|
+| `opcache.max_accelerated_files` | 30000 |
+| `opcache.memory_consumption` | 256 |
+| `opcache.interned_strings_buffer` | 16 |
+| `opcache.validate_timestamps` / `revalidate_freq` | 1 / 60 |
+| PHP-FPM | `pm=dynamic`, start 2, min_spare 2, max_spare 4, `max_children=10` |
+
+Con `revalidate_freq=60`, un deploy tarda hasta ~60 s en verse; no medir ni verificar justo después de desplegar.
+
+**Cambios de código (menos consultas por visita)**
+- Menú: `Menu::renderTree()` cacheado 10 min por idioma; se invalida al guardar o borrar menú, ítems o páginas.
+- Ajustes: `SiteSetting::get()` cachea también las claves **ausentes** (prefijo `site_setting:v2:`).
+- Redirecciones: `Redirect::activeMap()` cachea el mapa activo 10 min; solo se invalida si cambia algo relevante
+  (no por el contador de visitas).
+- `filament:optimize` en el script de deploy.
+- Cabeceras de caché para estáticos en `public/.htaccess` (1 año `immutable` para js/css/fuentes; 30 días para
+  imágenes, svg, mp4 y pdf). **Verificado en producción el 2026-12-22 con `curl -I`:** se aplican (hallazgo M7 resuelto).
+
+**Medición:** home entre 0,54 y 0,77 s de TTFB desde el servidor, tras el ajuste de OPcache y **antes** de
+los cachés de menú/ajustes/redirecciones. Desde una conexión externa (2026-12-22, una sola conexión, incluye red):
+26 URLs del sitemap con TTFB de 0,31 a 0,68 s; la única excepción fue la primera carga de la página nueva de cookies
+(1,65 s, en frío). Sigue faltando la medición desde el servidor, que es la que vale:
+
+```bash
+for i in 1 2 3 4 5 6; do curl -sSk -o /dev/null -w "code=%{http_code} ttfb=%{time_starttransfer}\n" \
+  --resolve dante.edu.py:443:177.251.252.12 https://dante.edu.py/; done
+```
+
+**Si sigue lento:** pasar `CACHE_STORE=file` y `SESSION_DRIVER=file` en el `.env` del servidor y correr
+`php artisan config:clear && php artisan config:cache` (hoy ambos van a base de datos compartida; cada visita
+anónima abre una sesión, hallazgo M8).

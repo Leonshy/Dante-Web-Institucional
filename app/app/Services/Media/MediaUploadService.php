@@ -26,6 +26,12 @@ use Intervention\Image\ImageManager;
  */
 class MediaUploadService
 {
+    /** Extensiones que nunca se aceptan, ni como última ni como intermedia (`logo.php.jpg`). */
+    private const array DANGEROUS_EXTENSIONS = [
+        'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'pht', 'phps', 'phar', 'inc',
+        'shtml', 'cgi', 'pl', 'exe', 'sh', 'htaccess',
+    ];
+
     public function __construct(private readonly SvgSanitizer $svgSanitizer) {}
 
     public function upload(UploadedFile $file, string $folder = 'general', ?string $alt = null): MediaModel
@@ -39,6 +45,7 @@ class MediaUploadService
         }
 
         $this->assertNoDoubleExtension($file->getClientOriginalName());
+        $this->assertValidFolder($folder);
 
         $randomName = Str::uuid()->toString().'.'.$this->extensionFor($realMime, $file);
         $path = trim($folder, '/').'/'.$randomName;
@@ -90,6 +97,16 @@ class MediaUploadService
         ]);
     }
 
+    /** La carpeta forma parte de la ruta en disco: solo segmentos `a-z0-9_-` separados por `/`. */
+    private function assertValidFolder(string $folder): void
+    {
+        if (! preg_match('/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/', trim($folder, '/'))) {
+            throw ValidationException::withMessages([
+                'folder' => 'La carpeta solo puede tener letras minúsculas, números, guiones y barras.',
+            ]);
+        }
+    }
+
     private function reencodeAndStore(UploadedFile $file, string $path, string $mime): void
     {
         $manager = new ImageManager(new Driver);
@@ -121,7 +138,7 @@ class MediaUploadService
         $parts = explode('.', $originalName);
 
         if (count($parts) > 2) {
-            $dangerous = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'cgi', 'pl', 'exe', 'sh', 'htaccess'];
+            $dangerous = self::DANGEROUS_EXTENSIONS;
             $middleExtensions = array_slice($parts, 1, -1);
 
             foreach ($middleExtensions as $ext) {
@@ -135,7 +152,7 @@ class MediaUploadService
 
         $lastExt = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
 
-        if (in_array($lastExt, ['php', 'phtml', 'phar', 'exe', 'sh', 'htaccess', 'cgi', 'pl'], true)) {
+        if (in_array($lastExt, self::DANGEROUS_EXTENSIONS, true)) {
             throw ValidationException::withMessages([
                 'file' => 'El tipo de archivo no está permitido.',
             ]);
@@ -162,7 +179,12 @@ class MediaUploadService
             'image/svg+xml' => 'svg',
             'application/pdf' => 'pdf',
             'video/mp4' => 'mp4',
-            default => $file->getClientOriginalExtension() ?: 'bin',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+            // Nunca se confía en la extensión que manda el cliente.
+            default => throw ValidationException::withMessages([
+                'file' => 'El tipo de archivo no está permitido.',
+            ]),
         };
     }
 

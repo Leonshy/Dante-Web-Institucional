@@ -33,7 +33,9 @@ class SearchService
      */
     public function search(string $term): Collection
     {
-        $term = trim($term);
+        // `%` y `_` son comodines de LIKE: un término como `%%` coincidiría con todo y
+        // forzaría un barrido completo. Se quitan; el buscador es de palabras.
+        $term = trim(str_replace(['%', '_', '\\'], '', $term));
 
         if ($term === '') {
             return collect();

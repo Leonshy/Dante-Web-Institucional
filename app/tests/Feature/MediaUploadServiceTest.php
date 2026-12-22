@@ -59,3 +59,36 @@ it('rechaza tipos de archivo no permitidos', function () {
 
     app(MediaUploadService::class)->upload($file, 'general');
 })->throws(ValidationException::class);
+
+it('rechaza extensiones ejecutables menos comunes, aunque el contenido sea una imagen', function (string $name) {
+    $file = UploadedFile::fake()->image($name, 100, 100);
+
+    app(MediaUploadService::class)->upload($file, 'general');
+})->with(['foto.pht', 'foto.php8', 'foto.php7', 'foto.phps', 'foto.inc', 'foto.shtml'])
+    ->throws(ValidationException::class);
+
+it('rechaza una carpeta que intenta salir del directorio de medios', function (string $folder) {
+    $file = UploadedFile::fake()->image('foto.jpg', 100, 100);
+
+    app(MediaUploadService::class)->upload($file, $folder);
+})->with(['../fuera', 'a/../../b', 'Mayusculas', 'con espacio', 'a//b'])
+    ->throws(ValidationException::class);
+
+it('acepta carpetas anidadas válidas', function () {
+    $file = UploadedFile::fake()->image('foto.jpg', 100, 100);
+
+    $media = app(MediaUploadService::class)->upload($file, 'noticias/2026-12');
+
+    expect($media->path)->toStartWith('noticias/2026-12/');
+});
+
+it('decide la extensión de docx y xlsx por el tipo real, nunca por el nombre del cliente', function () {
+    $service = app(MediaUploadService::class);
+    $method = new ReflectionMethod($service, 'extensionFor');
+    $file = UploadedFile::fake()->create('evil.pht', 10);
+
+    expect($method->invoke($service, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', $file))->toBe('docx')
+        ->and($method->invoke($service, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $file))->toBe('xlsx');
+
+    expect(fn () => $method->invoke($service, 'application/zip', $file))->toThrow(ValidationException::class);
+});

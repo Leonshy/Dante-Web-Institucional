@@ -358,3 +358,64 @@ usuario y contraseña (la clave restringida no transfiere archivos).
   del menú del pie, alta de `/institucion/politica-de-cookies` (borrador, pendiente de revisión legal).
 - **Medición desde el servidor** (sin red de por medio): home entre 0,54 y 0,77 s de TTFB tras el ajuste de OPcache;
   el servidor es compartido con otros clientes y MySQL es común.
+
+---
+
+## 13. Cierre de sesión 2026-12-22
+
+- **Desplegado:** commits `1de3b50` (dependencias), `6ca60e7` (SEO y rendimiento) y `6872f70` (descripciones
+  aprobadas). Las 8 etapas del script completaron y la migración de descripciones corrió sin errores.
+- **Restricciones del deploy:** la llave SSH solo ejecuta `deploy-dante.sh` (no admite comandos libres). El
+  script hace `git pull`, modo mantenimiento, `composer install --no-dev`, `migrate --force`, `config:cache`,
+  `route:cache`, `view:cache`, `event:cache`, `filament:optimize` y `storage:link`.
+- **Tras desplegar, esperar ~60 s** antes de verificar (OPcache revalida cada 60 s).
+- **Verificado en producción:** 301 en un solo salto, `x-robots-tag` en el panel, sitemap de 26 URLs, `og:image`
+  de marca y 26 de 26 descripciones distintas. Detalle en `docs/08-seo.md` §11.
+- **Pendientes (próxima sesión):** respaldos (destino fuera del servidor, contraseña, prueba de restauración);
+  medir TTFB desde el servidor tras los cachés; verificar `Cache-Control` de estáticos con `curl -I`;
+  Search Console; revisión legal de la política de cookies; opcionales de la auditoría (M2, M4, M6, M8, M9, DMARC).
+- **A cargo del cliente:** 2FA de los admins, borrar el contenido de prueba de la Home ("[QA E2E] Documento de
+  prueba", "Documento 1"), decidir integraciones (GA4, GTM, Meta, Turnstile), escribir descripciones propias.
+- **Correo hacia `webparaguay.com`:** los envíos desde `web@dante.edu.py` llegan a Gmail pero no se vieron llegar
+  a buzones del servidor `srv03`; HostGator los reporta "Aceptado" vía `cloudfilter.net`. No afecta a los
+  formularios (la notificación llegó). Si molesta, revisar fail2ban y `/var/log/maillog` en `srv03`.
+
+---
+
+## 14. Cierre de etapa 2026-12-22 — verificación previa al último deploy
+
+**Verificado en producción (solo lectura):** `http`→`https` y `www`→raíz en un salto; 26/26 URLs del sitemap en 200;
+39/39 redirecciones viejas en 200 con un salto; `Cache-Control` de estáticos y `nosniff`; `x-robots-tag` en el login del
+panel; 404 sin filtrar información; JSON-LD válido; certificado vigente hasta 2027-03-21 con `www`; `.php` bajo
+`/storage/media` → 403.
+
+**Cambios de código de esta tanda (a desplegar):** corrección de M9 (imágenes de bloques), M4 (extensión por MIME,
+lista negra, validación de carpeta), M6 (límite y comodines en el buscador) y `league/commonmark` 2.11.1.
+Sin migraciones nuevas y **sin cambios de CSS/JS: no hace falta `push-assets.sh`** (solo hubo cambios de PHP y de una vista Blade). Tras el deploy esperar ~60 s (OPcache) y verificar:
+
+1. `/buscar?q=%25%25` no devuelve todo el contenido.
+2. En el panel, subir una imagen en un bloque Hero o Imagen+texto de una página de prueba y ver que carga en el sitio
+   (`/storage/bloques/...`), luego borrar la prueba.
+3. Subir un PDF y un docx desde la biblioteca de medios (la extensión ahora sale del MIME).
+
+**Checklist para la próxima sesión (en este orden):**
+
+1. **Respaldos (hallazgo H4, el único Alto abierto).** El código está listo (`backup:run` 02:00, `backup:clean` 03:00,
+   `backup:monitor` 04:00, retención 30 días, cifrado por contraseña). Falta en el `.env` de producción:
+   `BACKUP_DESTINATION_DISKS` (hoy vacío o `local` = en el mismo servidor, que no protege contra la pérdida del
+   servidor), `BACKUP_ARCHIVE_PASSWORD` y `BACKUP_NOTIFICATION_EMAIL`. Hay que decidir el destino (S3/compatible, SFTP
+   a otro servidor o Google Drive), definir la contraseña (guardarla fuera del servidor: sin ella no se restaura),
+   correr `php artisan backup:run` y `backup:list`, y **hacer una restauración de prueba** en una base aparte.
+   Después de editar el `.env`: `config:clear && config:cache`.
+2. **Medir TTFB desde `srv03`** (comando en `docs/09` §12) y compararlo con 0,54–0,77 s. Si sigue alto: `CACHE_STORE=file`
+   y `SESSION_DRIVER=file`.
+3. **Search Console:** verificar el dominio y enviar `sitemap.xml`; lo mismo en Bing y Google Business Profile.
+4. Revisar la **política de cookies** con el cliente (revisión legal).
+5. Opcionales de la auditoría: M2 (CSP), M8 (sesiones anónimas en base de datos), M1 (2FA, a cargo del cliente), B7
+   (DMARC `p=none`) y B8 (umbral de bloqueo de IPs).
+6. Mejora de fondo: migrar los campos de archivo de los bloques al `MediaPicker` para que pasen por el reproceso (WebP y
+   variantes). Hoy funcionan, pero suben la imagen original.
+7. Correr `composer audit` al empezar cada sesión.
+
+**A cargo del cliente:** 2FA de los admins, borrar el contenido de prueba de la Home, decidir integraciones
+(GA4, GTM, Meta, Turnstile), escribir descripciones propias.

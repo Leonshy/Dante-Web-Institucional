@@ -22,6 +22,8 @@
     <div wire:loading.remove.delay>
         @if(mb_strlen(trim($query)) < 2)
             <p class="result-count">Escriba al menos 2 caracteres para buscar.</p>
+        @elseif($this->results->isEmpty() && $this->throttled)
+            <p class="search-empty">Hizo muchas búsquedas en poco tiempo. Espere un minuto y vuelva a intentar.</p>
         @elseif($this->results->isEmpty())
             <x-empty-state icon="search">
                 No encontramos resultados para «{{ $query }}». Pruebe con otra palabra.

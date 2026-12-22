@@ -21,7 +21,7 @@ class MediaForm
                 ->helperText('Describí qué muestra la imagen — lo necesitan las personas que usan lector de pantalla y ayuda al posicionamiento en Google.')
                 ->maxLength(255),
             TextInput::make('title')->label('Título (opcional)')->maxLength(255),
-            TextInput::make('folder')->label('Carpeta')->default('general'),
+            TextInput::make('folder')->label('Carpeta')->default('general')->regex('/^[a-z0-9_-]+(\/[a-z0-9_-]+)*$/')->maxLength(100),
         ]);
     }
 }

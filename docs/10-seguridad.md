@@ -477,3 +477,40 @@ del cliente registrada en ese momento.
 - [ ] Monitoreo de disponibilidad contratado y probado (UptimeRobot o similar)
 - [ ] Procedimiento de incidente redactado con datos reales de contacto del proveedor
 - [ ] Credenciales del cliente entregadas por canal seguro, no por WhatsApp ni mail plano
+
+---
+
+## 12. Estado en producción — diciembre 2026
+
+Fuente: `docs/13-auditoria-prod-2026-12.md` (reemplaza al pentest con Strix del §10). Estado al 2026-12-22.
+
+| Hallazgo | Estado |
+|---|---|
+| H1 — 133 avisos de dependencias | **Resuelto.** Laravel 13.48, Filament 5.12.7, `enshrined/svg-sanitize` 1.1.1; `composer audit` en 0 (commit `1de3b50`) |
+| H2 — HTML lento | **Mitigado** (OPcache/FPM + cachés, ver `docs/09` §12). Falta la medición posterior |
+| H3 — `www` con certificado inválido | **Resuelto.** Certificado con `www` en el SAN y 301 a no-www |
+| H4 — respaldos sin destino | **Abierto.** Sin destino fuera del servidor, sin contraseña, sin prueba de restauración |
+| M1 — 2FA opcional | A cargo del cliente (activar en cada admin) |
+| M2 — CSP con `unsafe-inline`/`unsafe-eval` | Abierto (necesario para Alpine/Livewire) |
+| M3 — SVG y `nosniff` en `/storage/media` | **Resuelto.** Sanitizador 1.1.1; `x-content-type-options: nosniff` verificado en estáticos y en `/storage/media` |
+| M4 — extensión de docx/xlsx y lista negra | **Resuelto en código** (pendiente de deploy): la extensión sale del MIME real, un MIME sin mapeo lanza error, la lista negra suma `pht`, `php7`, `php8`, `phps`, `inc`, `shtml`, y la carpeta se valida con `^[a-z0-9_-]+(/[a-z0-9_-]+)*$` (service y formulario). Tests en `MediaUploadServiceTest` |
+| M5 — captcha y correo | Correo resuelto (SMTP `web@dante.edu.py`). Captcha: Turnstile disponible, no se carga por decisión (ver integraciones) |
+| M6 — buscador sin rate limit | **Resuelto en código** (pendiente de deploy): 40 búsquedas/min por IP en el componente Livewire (con aviso al usuario) y el servicio ignora los comodines `%`, `_` y `\`. Tests en `InternalSearchTest` |
+| M7 — cabeceras de caché de estáticos | **Resuelto y verificado en producción** (`curl -I`): assets `public, max-age=31536000, immutable`; imágenes de `/storage/media` y `/images` 30 días; `nosniff` en todos |
+| M8 — sesión en base de datos por visita anónima | Abierto (opción en `docs/09` §12) |
+| M9 — imágenes de bloques en disco privado | **Confirmado como bug y corregido en código** (pendiente de deploy). Los `FileUpload` de `PageBlocks` guardaban en el disco `local` (privado) y las vistas leen el `public`: la imagen subida no se veía. Ahora usan `disk('public')`, solo JPG/PNG/WebP/GIF/AVIF (sin SVG), máx. `dante.media.max_upload_kb` y reducción a 1920 px en el navegador. Limitación: no pasan por `MediaUploadService` (sin WebP/variantes); la mejora de fondo es migrarlos al `MediaPicker` (guarda IDs, exige reescribir las vistas y migrar datos). Test: `PageBlocksUploadsTest` |
+| M10 — renovación del certificado | Renovado; Plesk avisa por correo si falla (se quitó de la lista) |
+| B2 — login del panel indexable | **Resuelto** (`X-Robots-Tag: noindex, nofollow`) |
+| B7 — DMARC `p=none` | Abierto |
+| B8 — el servidor bloquea IPs tras pocas peticiones | Abierto (umbral de Fail2Ban/Imunify) |
+
+**Dependencias (2026-12-22):** apareció un aviso medio nuevo en `league/commonmark` (<2.11.1, memoria con Markdown
+grande); se actualizó a 2.11.1 y `composer audit` volvió a 0. Conviene correr `composer audit` en cada sesión: los
+avisos nuevos aparecen sin que cambie nuestro código.
+
+**Observado en el log de correo:** intentos de fuerza bruta SMTP contra buzones del servidor (no de Dante).
+Las credenciales del `.env` ya fueron cambiadas.
+
+**Reglas de la sesión:** el `.env` solo se lee tras `config:clear && config:cache` (o un deploy). La política
+de dependencias del equipo (0 avisos antes de cada deploy) se cumple para PHP; en npm quedan avisos
+solo de desarrollo (`vite`, `shell-quote`, `source-map-js`), que no se instalan en producción.

@@ -332,3 +332,12 @@ actualizar `docs/10-seguridad.md` §10 y §11 con la fecha de cierre y la refere
   `+595 974 812022`) y no tiene "lorem". Falta un recorrido completo de los 22 URLs del sitemap.
 - **Estado del servidor:** `.env`, `php.ini`, OPcache, `APP_DEBUG`, caches de Laravel, cron,
   permisos de archivos. Solo se puede inferir desde afuera.
+
+---
+
+## 10. Estado de los hallazgos (actualizado 2026-12-22)
+
+El detalle por hallazgo está en `docs/10-seguridad.md` §12. Resumen: de los 4 Altos, **H1 y H3 resueltos, H2
+mitigado (falta medir), H4 (respaldos) abierto**. M3, M7, M10 y B2 resueltos y verificados en producción; M4, M6 y M9 corregidos en código el 2026-12-22 (se
+verifican tras el deploy); M5 con correo resuelto y captcha a decisión del cliente; M1 a cargo del cliente.
+Siguiente en la lista: respaldos (H4). Quedan abiertos M2, M8 y los Bajos B7 y B8.

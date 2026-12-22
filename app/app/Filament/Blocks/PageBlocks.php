@@ -35,7 +35,7 @@ class PageBlocks
                 ->schema([
                     self::bilingual('title', fn (string $name) => TextInput::make($name)->label('Título')->required($name === 'title.es')),
                     self::bilingual('subtitle', fn (string $name) => TextInput::make($name)->label('Bajada')),
-                    FileUpload::make('image')->label('Imagen de fondo')->image()->directory('bloques'),
+                    self::imageUpload('image', 'Imagen de fondo'),
                     self::bilingual('cta_label', fn (string $name) => TextInput::make($name)->label('Texto del botón')),
                     TextInput::make('cta_url')->label('Enlace del botón'),
                 ]),
@@ -51,7 +51,7 @@ class PageBlocks
                 ->label('Imagen + texto')
                 ->icon('heroicon-o-photo')
                 ->schema([
-                    FileUpload::make('image')->label('Imagen')->image()->directory('bloques')->required(),
+                    self::imageUpload('image', 'Imagen')->required(),
                     self::bilingual('title', fn (string $name) => TextInput::make($name)->label('Título')),
                     self::bilingual('text', fn (string $name) => RichEditor::make($name)->label('Texto')),
                 ]),
@@ -136,8 +136,8 @@ class PageBlocks
                 ->icon('heroicon-o-play-circle')
                 ->schema([
                     TextInput::make('url')->label('Enlace del video (YouTube / Vimeo)')->url(),
-                    FileUpload::make('file')->label('O archivo de video')->directory('bloques')->acceptedFileTypes(['video/mp4']),
-                    FileUpload::make('cover')->label('Imagen de portada (opcional)')->image()->directory('bloques'),
+                    FileUpload::make('file')->label('O archivo de video')->disk('public')->visibility('public')->directory('bloques')->acceptedFileTypes(['video/mp4']),
+                    self::imageUpload('cover', 'Imagen de portada (opcional)'),
                 ]),
 
             Block::make('testimonios')
@@ -147,7 +147,7 @@ class PageBlocks
                     Repeater::make('items')
                         ->label('Testimonios')
                         ->schema([
-                            FileUpload::make('photo')->label('Foto')->image()->directory('bloques'),
+                            self::imageUpload('photo', 'Foto'),
                             TextInput::make('name')->label('Nombre')->required(),
                             TextInput::make('role')->label('Rol (ej: madre de alumno, exalumno)'),
                             self::bilingual('text', fn (string $name) => RichEditor::make($name)->label('Testimonio')->required($name === 'text.es')),
@@ -201,6 +201,29 @@ class PageBlocks
                     self::siteSelect(),
                 ]),
         ];
+    }
+
+    /**
+     * Imagen subida desde un bloque. Las vistas la leen del disco `public`, así que se guarda ahí
+     * (el disco por defecto de Filament es `local`, privado, y la imagen no se vería en el sitio).
+     * Se aceptan solo formatos raster: el SVG puede llevar JS y esta vía no pasa por el sanitizador.
+     * Limitación conocida: no pasa por `MediaUploadService` (sin WebP ni variantes responsive); la
+     * mejora de fondo es migrar estos campos al `MediaPicker` (guarda IDs, requiere tocar las vistas).
+     */
+    private static function imageUpload(string $name, string $label): FileUpload
+    {
+        return FileUpload::make($name)
+            ->label($label)
+            ->image()
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
+            ->maxSize((int) config('dante.media.max_upload_kb'))
+            ->imageResizeMode('contain')
+            ->imageResizeTargetWidth('1920')
+            ->imageResizeTargetHeight('1920')
+            ->imageResizeUpscale(false)
+            ->disk('public')
+            ->visibility('public')
+            ->directory('bloques');
     }
 
     private static function siteSelect(): Select

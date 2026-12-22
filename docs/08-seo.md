@@ -109,11 +109,11 @@ Verificación real hecha en esta fase (`app/tests/Feature/Redirects301Verificati
       cada destino del mapa (páginas y noticias), sin necesidad de esperar a tener el contenido
       real cargado en producción
 - [x] Ninguna de las 39 URLs viejas redirige a un 404 real
-- [ ] www / no-www unificado con 301 — **no se puede verificar en este entorno** (depende de la
-      configuración del vhost/Plesk en el servidor real, no de código Laravel). Queda como
-      checklist de Fase 10 (despliegue): configurar la redirección canónica de dominio en Plesk.
+- [x] www / no-www unificado con 301 — **hecho en producción el 2026-12-21** (Plesk, dominio
+      preferido sin `www`; certificado con `www` en el SAN). `https://www.dante.edu.py` → 301 a
+      `https://dante.edu.py/` en un salto.
 - [ ] http → https con 301 — mismo caso, depende de Plesk/Let's Encrypt (Fase 10)
-- [x] Sin barra final duplicando URLs — el middleware normaliza `from_path`/`to_path` con
+- [x] Sin barra final duplicando URLs (en un solo salto desde 2026-12-21, ver §11) — el middleware normaliza `from_path`/`to_path` con
       `rtrim(..., '/')`, ya cubierto desde la Fase 3
 
 **Hallazgo real durante la verificación** (no bloqueante, documentado por transparencia): las
@@ -295,3 +295,35 @@ Console del dominio en producción — no hay forma de adelantarla desde el ento
 | Configuración/settings nuevos | `database/seeders/SiteSettingSeeder.php` (`whatsapp_number`, `social_facebook_url`, `social_instagram_url`, `google_maps_embed_url`) |
 | **Panel "Integraciones"** (todos los IDs y credenciales, con toggle por integración) | `app/Models/IntegrationSetting.php`, `app/Filament/Pages/IntegrationSettings.php`, `app/Policies/IntegrationSettingPolicy.php`, migración `2026_08_25_020000_create_integration_settings_table.php` |
 | Tests nuevos | `SeoMetadataTest.php`, `SitemapAndRobotsTest.php`, `TurnstileTest.php`, `CookieConsentTest.php`, `MetaConversionsApiTest.php`, `Redirects301VerificationTest.php`, `Filament/IntegrationSettingsTest.php` — 34 tests nuevos, suite completa en 129/129 verde, Pint y Larastan (nivel 5) sin hallazgos |
+
+---
+
+## 11. Cambios en producción — diciembre 2026
+
+Trabajo hecho el 2026-12-21/22 sobre el sitio ya publicado (commits `6ca60e7` y `6872f70`).
+Detalle de la verificación en `docs/13-verificacion-seo-301-2026-12.md`.
+
+| Tema | Qué se hizo | Dónde |
+|---|---|---|
+| 301 muertos | 12 redirecciones reapuntadas a destinos que existen (`/eventos`, `/invitaciones` → calendario; `/comunicado-05052020` → comunicados; convenio → quiénes somos; noticias archivadas → `/noticias`). Los 39 orígenes devuelven 200 en su destino final | migración `2026_12_21_000000_fix_dead_redirect_destinations` |
+| Un solo salto | Se quitó la regla de "barra final" de `public/.htaccess` (hacía 2 saltos con las URLs viejas). `HandleRedirects` ahora resuelve la redirección y, si no hay coincidencia, recorta la barra final conservando la query | `app/Http/Middleware/HandleRedirects.php` |
+| Panel fuera de Google | `X-Robots-Tag: noindex, nofollow` para la ruta del panel. No se agregó `Disallow` en `robots.txt` a propósito, para que los buscadores puedan ver el `noindex` | `SecurityHeaders.php` |
+| Sitemap | Suma calendario, comunicados y galería (26 URLs). `lastmod` de la home = última actualización real de páginas/noticias, no `now()` | `SitemapController.php` |
+| Meta description | Cadena: descripción propia → derivada del contenido (`Page::metaDescription()`, ≤155 caracteres) → texto institucional por defecto (`dante.seo.default_description`). Se cargaron las 14 descripciones aprobadas de `docs/03` §3 en las páginas que no tenían propia; nunca pisa lo que escribió el cliente | `Page.php`, `config/dante.php`, migración `2026_12_22_000000_fill_missing_seo_descriptions` |
+| `og:image` | Imagen de marca por defecto 1200×630 | `public/images/og-default.png`, `layouts/app.blade.php` |
+| JSON-LD | Home, breadcrumbs y FAQ generaban JSON inválido (Blade interpretaba `@context` como directiva). Se arma el array en PHP y se codifica con `json_encode`; el `item` de breadcrumbs es URL absoluta | `home.blade.php`, `breadcrumbs.blade.php`, `blocks/faq.blade.php` |
+| Política de cookies | Página `/institucion/politica-de-cookies` creada (borrador de `docs/03` §5.3). **Revisión legal pendiente (cliente)** | migración `2026_12_21_100100_create_cookie_policy_page` |
+| Menú | Se quitó "Convenio con Ex Alumnos" del pie | migración `2026_12_21_100000_remove_convenio_ex_alumnos_menu_item` |
+
+Verificación de cierre (2026-12-22, producción): 26/26 URLs del sitemap con 200; **39/39 redirecciones del WordPress viejo
+terminan en 200 con un solo salto**; `http`→`https` y `www`→raíz en un salto; JSON-LD válido (home, `/admisiones`, noticia);
+`robots.txt` con el sitemap; certificado hasta 2027-03-21 con `www` en el SAN.
+
+Resultado: 26 de 26 URLs del sitemap con meta description distinta y no vacía
+(antes, 13 de 22 repetidas y 2 vacías). Tests nuevos: `SeoImprovementsTest`, `MenuAndSettingsCacheTest`
+y el test de JSON-LD válido en `SeoMetadataTest`.
+
+**Pendiente de esta área:** verificar el dominio en Search Console y enviar `sitemap.xml` (más Bing y Google
+Business Profile); el cliente puede escribir descripciones propias desde el panel (pisan las cargadas);
+la descripción de `/admisiones/pre-inscripcion-fernando-de-la-mora` es derivada (la aprobada sigue como
+`[PENDIENTE: pregunta #14]` en `docs/03`).
