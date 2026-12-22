@@ -88,7 +88,8 @@ class Page extends Model
         }
 
         foreach ($candidates as $html) {
-            $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+            $spaced = preg_replace('/<\/(p|div|li|h[1-6]|tr|td)>|<br\s*\/?>/i', ' ', $html) ?? $html;
+            $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
 
             if (mb_strlen($text) >= 40) {
                 return Str::limit($text, 155, '…');

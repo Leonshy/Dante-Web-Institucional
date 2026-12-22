@@ -103,3 +103,24 @@ it('cachea el mapa de redirecciones y lo invalida al editar una', function () {
     $this->get('/viejo')->assertRedirect('/nuevo-b');
     expect($r->fresh()->hits)->toBeGreaterThan(0);
 });
+
+it('separa los párrafos al derivar la description (sin palabras pegadas)', function () {
+    $page = Page::factory()->create([
+        'slug' => 'admisiones',
+        'status' => 'published',
+        'seo_description' => ['es' => ''],
+        'blocks' => [['type' => 'texto', 'data' => ['content' => ['es' => '<p>Scuola Dante Alighieri</p><p>Alberdi Nº 787 esq. Humaitá, Asunción y Fernando de la Mora.</p>']]]],
+    ]);
+
+    expect($page->metaDescription('es'))->toContain('Alighieri Alberdi');
+});
+
+it('la migración de descripciones no pisa una propia y rellena la genérica', function () {
+    $genericaVieja = Page::factory()->create(['slug' => 'institucion/historia', 'status' => 'published', 'seo_description' => ['es' => config('dante.seo.default_description')]]);
+    $propia = Page::factory()->create(['slug' => 'institucion/autoridades', 'status' => 'published', 'seo_description' => ['es' => 'Descripción escrita por el cliente.']]);
+
+    (require database_path('migrations/2026_12_22_000000_fill_missing_seo_descriptions.php'))->up();
+
+    expect($genericaVieja->fresh()->getTranslation('seo_description', 'es'))->toStartWith('La historia del Colegio Dante Alighieri')
+        ->and($propia->fresh()->getTranslation('seo_description', 'es'))->toBe('Descripción escrita por el cliente.');
+});
