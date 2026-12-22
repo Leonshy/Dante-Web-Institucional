@@ -21,7 +21,8 @@ y `docs/13-verificacion-seo-301-2026-12.md`.
   están cargadas; el cliente puede escribir las suyas en el panel.
 - **Estáticos:** `Cache-Control` verificado en producción el 2026-12-22 (M7 resuelto).
 - **Cierre de etapa (2026-12-22):** corregidos M4, M6 y M9 de la auditoría y `league/commonmark`; suite 256/256, Pint y
-  PHPStan limpios; producción verificada (`docs/11` §11, `docs/12` §14). Quedan por desplegar y verificar tras el deploy.
+  PHPStan limpios; producción verificada (`docs/11` §11, `docs/12` §14). **Desplegado** (commit `51343cc`); solo falta la
+  prueba manual de subir una imagen en un bloque desde el panel.
 - **Rendimiento:** medir TTFB desde el servidor tras los cachés (antes: 0,54–0,77 s); si hace falta, sesión y
   caché a `file` (`docs/09` §12).
 - **Contenido de prueba** de la Home (lo borra el cliente) y 2FA de los admins (a cargo del cliente).

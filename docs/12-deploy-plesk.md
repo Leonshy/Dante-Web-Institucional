@@ -389,7 +389,9 @@ usuario y contraseña (la clave restringida no transfiere archivos).
 panel; 404 sin filtrar información; JSON-LD válido; certificado vigente hasta 2027-03-21 con `www`; `.php` bajo
 `/storage/media` → 403.
 
-**Cambios de código de esta tanda (a desplegar):** corrección de M9 (imágenes de bloques), M4 (extensión por MIME,
+**Desplegado el 2026-12-22 (commit `51343cc`):** el script completó sin errores, `Nothing to migrate`, sitio "now live". Verificado después: `/buscar?q=%%` devuelve 0 resultados, `/buscar?q=colegio` devuelve resultados, home/contacto/panel en 200, `noindex` en el login. **Falta la prueba manual de subir una imagen en un bloque (punto 2 de abajo), que requiere iniciar sesión en el panel.**
+
+**Cambios de código de esta tanda:** corrección de M9 (imágenes de bloques), M4 (extensión por MIME,
 lista negra, validación de carpeta), M6 (límite y comodines en el buscador) y `league/commonmark` 2.11.1.
 Sin migraciones nuevas y **sin cambios de CSS/JS: no hace falta `push-assets.sh`** (solo hubo cambios de PHP y de una vista Blade). Tras el deploy esperar ~60 s (OPcache) y verificar:
 

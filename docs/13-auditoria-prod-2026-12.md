@@ -338,6 +338,5 @@ actualizar `docs/10-seguridad.md` §10 y §11 con la fecha de cierre y la refere
 ## 10. Estado de los hallazgos (actualizado 2026-12-22)
 
 El detalle por hallazgo está en `docs/10-seguridad.md` §12. Resumen: de los 4 Altos, **H1 y H3 resueltos, H2
-mitigado (falta medir), H4 (respaldos) abierto**. M3, M7, M10 y B2 resueltos y verificados en producción; M4, M6 y M9 corregidos en código el 2026-12-22 (se
-verifican tras el deploy); M5 con correo resuelto y captcha a decisión del cliente; M1 a cargo del cliente.
+mitigado (falta medir), H4 (respaldos) abierto**. M3, M7, M10 y B2 resueltos y verificados en producción; M4, M6 y M9 corregidos y desplegados el 2026-12-22 (M6 verificado en producción; M4 y M9 con tests, falta la prueba manual en el panel); M5 con correo resuelto y captcha a decisión del cliente; M1 a cargo del cliente.
 Siguiente en la lista: respaldos (H4). Quedan abiertos M2, M8 y los Bajos B7 y B8.
